@@ -8,6 +8,10 @@ import DocumentUpload from "@/components/dashboard/document-upload";
 import RecentActivity from "@/components/dashboard/recent-activity";
 import QuickActions from "@/components/dashboard/quick-actions";
 import AIAssistant from "@/components/dashboard/ai-assistant";
+import EmergencySupport from "@/components/dashboard/emergency-support";
+import FamilyCoordination from "@/components/dashboard/family-coordination";
+import FinancialOverview from "@/components/dashboard/financial-overview";
+import ImmediateCare from "@/components/dashboard/immediate-care";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
@@ -82,24 +86,38 @@ export default function Dashboard() {
               documents={dashboardData?.documents}
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Task Categories */}
-              <div className="space-y-6">
-                <h3 className="text-2xl font-semibold text-foreground">Task Categories</h3>
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+              {/* Main Content - Left Column */}
+              <div className="xl:col-span-2 space-y-6">
+                <h3 className="text-2xl font-semibold text-foreground">Administrative Tasks</h3>
                 <TaskCategories 
                   tasksByCategory={dashboardData?.tasksByCategory}
                   userId={userId}
                 />
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                  <FinancialOverview userId={userId} />
+                  <ImmediateCare userId={userId} />
+                </div>
               </div>
 
-              {/* Right Sidebar */}
+              {/* Right Sidebar - Support & Tools */}
               <div className="space-y-6">
+                <h3 className="text-xl font-semibold text-foreground">Support & Assistance</h3>
+                
+                <EmergencySupport userId={userId} />
+                
                 <AIAssistant userId={userId} />
+                
+                <FamilyCoordination userId={userId} />
+                
                 <AIGuidance 
                   guidance={dashboardData?.guidance}
                   userId={userId}
                 />
+                
                 <DocumentUpload userId={userId} />
+                
                 <RecentActivity activities={dashboardData?.activities} />
               </div>
             </div>
