@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(210, 25%, 98%);
+  --foreground: hsl(210, 12%, 16%);
+  --muted: hsl(210, 25%, 95%);
+  --muted-foreground: hsl(210, 8%, 45%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(210, 12%, 16%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(210, 12%, 16%);
+  --border: hsl(210, 15%, 90%);
+  --input: hsl(210, 15%, 90%);
+  --primary: hsl(210, 56%, 33%);
+  --primary-foreground: hsl(210, 100%, 98%);
+  --secondary: hsl(210, 16%, 41%);
+  --secondary-foreground: hsl(210, 100%, 98%);
+  --accent: hsl(142, 47%, 35%);
+  --accent-foreground: hsl(142, 100%, 98%);
+  --destructive: hsl(0, 66%, 58%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(210, 56%, 33%);
+  --radius: 0.75rem;
+  --warning: hsl(0, 66%, 58%);
+  --success: hsl(142, 47%, 35%);
+  --info: hsl(204, 94%, 41%);
+}
+
+.dark {
+  --background: hsl(210, 25%, 6%);
+  --foreground: hsl(210, 25%, 95%);
+  --muted: hsl(210, 25%, 12%);
+  --muted-foreground: hsl(210, 8%, 55%);
+  --popover: hsl(210, 25%, 6%);
+  --popover-foreground: hsl(210, 25%, 95%);
+  --card: hsl(210, 25%, 6%);
+  --card-foreground: hsl(210, 25%, 95%);
+  --border: hsl(210, 25%, 15%);
+  --input: hsl(210, 25%, 15%);
+  --primary: hsl(210, 56%, 33%);
+  --primary-foreground: hsl(210, 100%, 98%);
+  --secondary: hsl(210, 16%, 41%);
+  --secondary-foreground: hsl(210, 100%, 98%);
+  --accent: hsl(142, 47%, 35%);
+  --accent-foreground: hsl(142, 100%, 98%);
+  --destructive: hsl(0, 66%, 58%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(210, 56%, 33%);
+  --warning: hsl(0, 66%, 58%);
+  --success: hsl(142, 47%, 35%);
+  --info: hsl(204, 94%, 41%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', 'Source Sans Pro', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold;
+  }
+
+  .peaceful-gradient {
+    background: linear-gradient(135deg, hsl(210, 25%, 98%) 0%, hsl(210, 25%, 95%) 100%);
+  }
+
+  .task-priority-urgent {
+    @apply bg-red-50 border-red-200;
+  }
+
+  .task-priority-high {
+    @apply bg-orange-50 border-orange-200;
+  }
+
+  .task-priority-medium {
+    @apply bg-blue-50 border-blue-200;
+  }
+
+  .task-priority-low {
+    @apply bg-gray-50 border-gray-200;
+  }
+
+  .task-completed {
+    @apply opacity-60;
+  }
+
+  .compassionate-shadow {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  }
+
+  .upload-area {
+    transition: all 0.2s ease-in-out;
+  }
+
+  .upload-area:hover {
+    @apply border-primary bg-blue-50;
+  }
+
+  .activity-icon {
+    @apply w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0;
+  }
+
+  .activity-icon.completed {
+    @apply bg-green-100 text-green-600;
+  }
+
+  .activity-icon.uploaded {
+    @apply bg-blue-100 text-blue-600;
+  }
+
+  .activity-icon.started {
+    @apply bg-yellow-100 text-yellow-600;
+  }
+
+  .gentle-transition {
+    transition: all 0.2s ease-in-out;
+  }
+
+  .card-hover:hover {
+    @apply shadow-lg transform -translate-y-1;
+  }
+
+  .progress-bar {
+    @apply w-full bg-gray-200 rounded-full h-3;
+  }
+
+  .progress-fill {
+    @apply h-3 rounded-full bg-accent transition-all duration-500 ease-out;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
