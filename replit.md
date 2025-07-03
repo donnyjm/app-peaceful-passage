@@ -106,6 +106,11 @@ The application follows a grief-centered design approach with:
 ```
 Changelog:
 - July 03, 2025. Initial setup
+- July 03, 2025. Added PostgreSQL database integration
+  - Replaced in-memory storage with database storage
+  - Added database relations for all entities
+  - Created database initialization with seed data
+  - Updated server to use DatabaseStorage instead of MemStorage
 ```
 
 ## User Preferences

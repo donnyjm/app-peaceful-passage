@@ -401,4 +401,121 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
+
+export class DatabaseStorage implements IStorage {
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async getUserTasks(userId: number): Promise<Task[]> {
+    return await db.select().from(tasks).where(eq(tasks.userId, userId));
+  }
+
+  async getTasksByCategory(userId: number, category: string): Promise<Task[]> {
+    return await db.select().from(tasks).where(and(eq(tasks.userId, userId), eq(tasks.category, category)));
+  }
+
+  async getTasksByPriority(userId: number, priority: string): Promise<Task[]> {
+    return await db.select().from(tasks).where(and(eq(tasks.userId, userId), eq(tasks.priority, priority)));
+  }
+
+  async getTask(id: number): Promise<Task | undefined> {
+    const [task] = await db.select().from(tasks).where(eq(tasks.id, id));
+    return task || undefined;
+  }
+
+  async createTask(insertTask: InsertTask): Promise<Task> {
+    const [task] = await db.insert(tasks).values(insertTask).returning();
+    return task;
+  }
+
+  async updateTask(id: number, updates: Partial<Task>): Promise<Task> {
+    const [task] = await db.update(tasks).set(updates).where(eq(tasks.id, id)).returning();
+    return task;
+  }
+
+  async deleteTask(id: number): Promise<void> {
+    await db.delete(tasks).where(eq(tasks.id, id));
+  }
+
+  async completeTask(id: number): Promise<Task> {
+    const [task] = await db.update(tasks)
+      .set({ status: 'completed', completedAt: new Date() })
+      .where(eq(tasks.id, id))
+      .returning();
+    return task;
+  }
+
+  async getUserDocuments(userId: number): Promise<Document[]> {
+    return await db.select().from(documents).where(eq(documents.userId, userId));
+  }
+
+  async getDocument(id: number): Promise<Document | undefined> {
+    const [document] = await db.select().from(documents).where(eq(documents.id, id));
+    return document || undefined;
+  }
+
+  async createDocument(insertDocument: InsertDocument): Promise<Document> {
+    const [document] = await db.insert(documents).values(insertDocument).returning();
+    return document;
+  }
+
+  async updateDocument(id: number, updates: Partial<Document>): Promise<Document> {
+    const [document] = await db.update(documents).set(updates).where(eq(documents.id, id)).returning();
+    return document;
+  }
+
+  async deleteDocument(id: number): Promise<void> {
+    await db.delete(documents).where(eq(documents.id, id));
+  }
+
+  async getUserActivities(userId: number, limit = 10): Promise<Activity[]> {
+    return await db.select().from(activities).where(eq(activities.userId, userId)).limit(limit);
+  }
+
+  async createActivity(insertActivity: InsertActivity): Promise<Activity> {
+    const [activity] = await db.insert(activities).values(insertActivity).returning();
+    return activity;
+  }
+
+  async getUserGuidance(userId: number): Promise<AiGuidance[]> {
+    return await db.select().from(aiGuidance).where(eq(aiGuidance.userId, userId));
+  }
+
+  async getUnreadGuidance(userId: number): Promise<AiGuidance[]> {
+    return await db.select().from(aiGuidance).where(and(eq(aiGuidance.userId, userId), eq(aiGuidance.isRead, false)));
+  }
+
+  async createGuidance(insertGuidance: InsertAiGuidance): Promise<AiGuidance> {
+    const [guidance] = await db.insert(aiGuidance).values(insertGuidance).returning();
+    return guidance;
+  }
+
+  async markGuidanceAsRead(id: number): Promise<AiGuidance> {
+    const [guidance] = await db.update(aiGuidance)
+      .set({ isRead: true })
+      .where(eq(aiGuidance.id, id))
+      .returning();
+    return guidance;
+  }
+}
+
+export const storage = new DatabaseStorage();

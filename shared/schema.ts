@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -87,6 +88,34 @@ export const insertAiGuidanceSchema = createInsertSchema(aiGuidance).omit({
   id: true,
   createdAt: true,
 });
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  tasks: many(tasks),
+  documents: many(documents),
+  activities: many(activities),
+  aiGuidance: many(aiGuidance),
+}));
+
+export const tasksRelations = relations(tasks, ({ one, many }) => ({
+  user: one(users, { fields: [tasks.userId], references: [users.id] }),
+  activities: many(activities),
+}));
+
+export const documentsRelations = relations(documents, ({ one, many }) => ({
+  user: one(users, { fields: [documents.userId], references: [users.id] }),
+  activities: many(activities),
+}));
+
+export const activitiesRelations = relations(activities, ({ one }) => ({
+  user: one(users, { fields: [activities.userId], references: [users.id] }),
+  task: one(tasks, { fields: [activities.relatedTaskId], references: [tasks.id] }),
+  document: one(documents, { fields: [activities.relatedDocumentId], references: [documents.id] }),
+}));
+
+export const aiGuidanceRelations = relations(aiGuidance, ({ one }) => ({
+  user: one(users, { fields: [aiGuidance.userId], references: [users.id] }),
+}));
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
