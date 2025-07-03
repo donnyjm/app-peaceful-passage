@@ -7,6 +7,7 @@ import AIGuidance from "@/components/dashboard/ai-guidance";
 import DocumentUpload from "@/components/dashboard/document-upload";
 import RecentActivity from "@/components/dashboard/recent-activity";
 import QuickActions from "@/components/dashboard/quick-actions";
+import AIAssistant from "@/components/dashboard/ai-assistant";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
@@ -93,6 +94,7 @@ export default function Dashboard() {
 
               {/* Right Sidebar */}
               <div className="space-y-6">
+                <AIAssistant userId={userId} />
                 <AIGuidance 
                   guidance={dashboardData?.guidance}
                   userId={userId}

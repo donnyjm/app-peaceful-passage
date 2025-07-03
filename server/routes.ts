@@ -194,6 +194,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileSize: req.file.size,
       });
 
+      // Create activity for document upload
+      await storage.createActivity({
+        userId: parseInt(userId),
+        type: "document_uploaded",
+        description: `Uploaded document: ${req.file.originalname}`,
+        relatedDocumentId: document.id,
+      });
+
+      // AI-powered document analysis (async to not block response)
+      setImmediate(async () => {
+        try {
+          // For now, analyze based on filename and metadata
+          const documentContent = `Document: ${req.file.originalname}, Type: ${req.file.mimetype}, Size: ${req.file.size} bytes`;
+          const analysis = await aiService.analyzeDocument(documentContent, req.file.originalname);
+          
+          // Update document with analysis
+          await storage.updateDocument(document.id, {
+            processed: true,
+            extractedData: analysis.extractedData
+          });
+
+          // Auto-generate tasks based on document analysis
+          if (analysis.suggestedTasks.length > 0) {
+            for (const taskTitle of analysis.suggestedTasks.slice(0, 3)) {
+              await storage.createTask({
+                userId: parseInt(userId),
+                title: taskTitle,
+                description: `Auto-generated based on ${req.file.originalname} analysis`,
+                category: analysis.documentType.includes('death') || analysis.documentType.includes('certificate') ? 'high_priority' : 'financial',
+                priority: 'high',
+                status: 'pending'
+              });
+            }
+
+            // Create activity for auto-generated tasks
+            await storage.createActivity({
+              userId: parseInt(userId),
+              type: "ai_guidance",
+              description: `AI generated ${analysis.suggestedTasks.length} tasks based on ${req.file.originalname}`,
+              relatedDocumentId: document.id,
+            });
+          }
+
+          // Generate AI guidance based on document
+          const user = await storage.getUser(parseInt(userId));
+          const userTasks = await storage.getUserTasks(parseInt(userId));
+          const completedTasks = userTasks.filter(t => t.status === 'completed').map(t => t.title);
+          const pendingTasks = userTasks.filter(t => t.status !== 'completed').map(t => t.title);
+
+          const guidance = await aiService.generatePersonalizedGuidance(user, completedTasks, pendingTasks);
+          
+          await storage.createGuidance({
+            userId: parseInt(userId),
+            type: 'document_analysis',
+            title: guidance.title,
+            content: guidance.content,
+            priority: guidance.priority,
+            isRead: false
+          });
+
+        } catch (aiError) {
+          console.error('AI analysis failed:', aiError);
+        }
+      });
+
       res.json(document);
     } catch (error) {
       res.status(500).json({ message: "Failed to upload document" });
@@ -296,6 +361,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(guidance);
     } catch (error) {
       res.status(400).json({ message: "Failed to mark guidance as read" });
+    }
+  });
+
+  // AI Smart Assistant - proactive intelligence
+  app.post("/api/ai/smart-recommendations/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const user = await storage.getUser(userId);
+      const activities = await storage.getUserActivities(userId, 10);
+      
+      const recommendations = await aiService.generateSmartRecommendations(user, activities);
+      res.json({ recommendations });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate smart recommendations" });
+    }
+  });
+
+  // AI Auto Task Generation - completely automated task creation
+  app.post("/api/ai/auto-generate-tasks/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const user = await storage.getUser(userId);
+      
+      const autoTasks = await aiService.generateAutoTasks(user);
+      
+      // Create the generated tasks automatically
+      const createdTasks = [];
+      for (const task of autoTasks.slice(0, 5)) {
+        const newTask = await storage.createTask({
+          userId,
+          title: task.title,
+          description: task.description,
+          category: task.category,
+          priority: task.priority,
+          status: 'pending'
+        });
+        createdTasks.push(newTask);
+      }
+
+      // Create activity and guidance
+      if (createdTasks.length > 0) {
+        await storage.createActivity({
+          userId,
+          type: "ai_guidance",
+          description: `AI automatically generated ${createdTasks.length} personalized tasks`,
+        });
+
+        await storage.createGuidance({
+          userId,
+          type: 'task_generation',
+          title: 'I Created New Tasks for You',
+          content: `I've analyzed your situation and automatically created ${createdTasks.length} essential tasks. These are prioritized based on your current needs and will help guide you through the next steps.`,
+          priority: 'medium',
+          isRead: false
+        });
+      }
+
+      res.json({ tasks: createdTasks, count: createdTasks.length });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate AI tasks" });
     }
   });
 
