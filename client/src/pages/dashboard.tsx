@@ -12,6 +12,9 @@ import EmergencySupport from "@/components/dashboard/emergency-support";
 import FamilyCoordination from "@/components/dashboard/family-coordination";
 import FinancialOverview from "@/components/dashboard/financial-overview";
 import ImmediateCare from "@/components/dashboard/immediate-care";
+import FuneralLogistics from "@/components/dashboard/funeral-logistics";
+import MealCoordination from "@/components/dashboard/meal-coordination";
+import AftermathSupport from "@/components/dashboard/aftermath-support";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
@@ -97,7 +100,13 @@ export default function Dashboard() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                   <FinancialOverview userId={userId} />
+                  <FuneralLogistics userId={userId} />
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
                   <ImmediateCare userId={userId} />
+                  <MealCoordination userId={userId} />
+                  <AftermathSupport userId={userId} />
                 </div>
               </div>
 

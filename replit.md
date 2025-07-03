@@ -125,6 +125,12 @@ Changelog:
   - Immediate Care: Pet care, home security, medical equipment, childcare
   - Integrated emotional support with practical administrative tools
   - Redesigned dashboard to prioritize both tasks and wellbeing
+- July 03, 2025. Added funeral day and aftermath comprehensive support
+  - Funeral Logistics: Day-of coordination, venue setup, food arrangements
+  - Meal Coordination: Reception catering, family meals, community meal trains
+  - Aftermath Support: Grief counseling, children's support, visitor management
+  - Addresses critical immediate needs: food, rest, transportation, spiritual care
+  - Covers the complete journey from funeral day through months of healing
 ```
 
 ## User Preferences
